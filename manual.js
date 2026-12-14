@@ -116,6 +116,7 @@
         const themeButton = document.getElementById("theme-toggle");
         const expandButton = document.getElementById("expand-toggle");
         const layoutButton = document.getElementById("layout-toggle");
+        const entries = [...document.querySelectorAll(".manual-content details")];
         const workEntries = [...document.querySelectorAll("#work > details")];
         const entryAnimations = new Map();
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -157,7 +158,7 @@
                 return;
             }
 
-            const content = entry.querySelector("div");
+            const content = entry.querySelector(":scope > div");
             const startHeight = entry.getBoundingClientRect().height;
             const startOpacity = entry.open ? Number(window.getComputedStyle(content).opacity) : 0;
             if (previous) {
@@ -215,7 +216,9 @@
         });
         workEntries.forEach((entry) => {
             entry.addEventListener("toggle", updateExpandButton);
-            entry.querySelector("summary").addEventListener("click", (event) => {
+        });
+        entries.forEach((entry) => {
+            entry.querySelector(":scope > summary").addEventListener("click", (event) => {
                 if (event.target.closest("a")) {
                     return;
                 }
@@ -229,8 +232,8 @@
             if (entriesBeforePrint) {
                 return;
             }
-            entriesBeforePrint = workEntries.map(isEntryOpen);
-            workEntries.forEach((entry) => {
+            entriesBeforePrint = entries.map(isEntryOpen);
+            entries.forEach((entry) => {
                 setEntryOpen(entry, true, false);
             });
             updateExpandButton();
@@ -239,30 +242,30 @@
             if (!entriesBeforePrint) {
                 return;
             }
-            workEntries.forEach((entry, index) => {
+            entries.forEach((entry, index) => {
                 setEntryOpen(entry, entriesBeforePrint[index], false);
             });
             entriesBeforePrint = null;
             updateExpandButton();
         });
 
-        function openLinkedEntry() {
+        function openLinkedEntry(animate = false) {
             let id;
             try {
                 id = decodeURIComponent(window.location.hash.slice(1));
             } catch {
                 return;
             }
-            const entry = workEntries.find((entry) => entry.id === id);
+            const entry = entries.find((entry) => entry.id === id);
             if (!entry) {
                 return;
             }
-            setEntryOpen(entry, true, false);
+            setEntryOpen(entry, true, animate);
             updateExpandButton();
             entry.scrollIntoView({ block: "start" });
         }
 
-        window.addEventListener("hashchange", openLinkedEntry);
+        window.addEventListener("hashchange", () => openLinkedEntry(true));
         openLinkedEntry();
         updateExpandButton();
 
@@ -298,7 +301,7 @@
                     }
 
                     if (window.location.hash === link.hash) {
-                        openLinkedEntry();
+                        openLinkedEntry(true);
                     }
                     const url = new URL(link.href);
                     url.search = "";
